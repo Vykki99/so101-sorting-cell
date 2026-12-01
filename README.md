@@ -2,9 +2,11 @@
 
 A real SO-101 color-sorting cell solved two ways, a classical pipeline (ArUco camera calibration, color detection and inverse kinematics) and a learned ACT policy trained from leader-arm demonstrations, compared on the same 50 trials.
 
+![Gripper following a hand-held marker](docs/media/marker_following.gif)
+
 ![Follower arm copying the leader during teleoperation](docs/media/teleop.gif)
 
-Initial setup is done. The follower copies the leader, the overhead camera keeps a fixed focus and exposure, and the gripper's reachable box is in `config/workcell.yaml`. The comparison table will be filled from the sorting trials.
+Initial setup is done. The follower copies the leader, the overhead camera keeps a fixed focus and exposure, and the gripper's reachable box is in `config/workcell.yaml`. The gripper also follows a hand-held marker, with about 250 ms of delay and a 16 mm miss when the marker is held still. The comparison table will be filled from the sorting trials.
 
 ## Hardware
 

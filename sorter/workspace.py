@@ -14,8 +14,68 @@ import numpy as np
 import yaml
 
 
-def camera_to_robot(delta_cam):
-    raise NotImplementedError("camera_to_robot is not implemented")
+# Guide values for marker following. The Panda bridge used 0.5 s and 0.25 m/s.
+DEADBAND_M = 0.005
+MAX_SPEED_M_S = 0.05
+STALE_S = 0.3
+
+
+def camera_to_robot(
+    raw_x: float,
+    raw_y: float,
+    raw_z: float,
+    *,
+    scale_forward: float,
+    scale_lateral: float,
+    scale_vertical: float,
+    reference_x: float = 0.0,
+    reference_y: float = 0.0,
+    reference_z: float = 0.5,
+    offset_x: float,
+    offset_y: float,
+    offset_z: float,
+    bounds: WorkspaceBounds | None = None,
+) -> tuple[float, float, float]:
+    """Map a camera-frame marker position into the robot base frame.
+
+    Camera optical axes: X right, Y down, Z out of the lens.
+    Robot base: X forward, Y left, Z up. The reference is the latched marker
+    pose; the offset is the end-effector pose latched at the same moment.
+    """
+    x = ((raw_z - reference_z) * scale_forward) + offset_x
+    y = (-(raw_x - reference_x) * scale_lateral) + offset_y
+    z = (-(raw_y - reference_y) * scale_vertical) + offset_z
+    if bounds is not None:
+        return bounds.confine(x, y, z)
+    return (x, y, z)
+
+
+def apply_deadband(held, target, deadband_m: float = DEADBAND_M) -> np.ndarray:
+    """Keep the held point when the new target moved less than deadband_m."""
+    held = np.asarray(held, dtype=float)
+    target = np.asarray(target, dtype=float)
+    if float(np.linalg.norm(target - held)) < deadband_m:
+        return held.copy()
+    return target.copy()
+
+
+def limit_slew(current, target, dt_s: float, max_speed_m_s: float = MAX_SPEED_M_S) -> np.ndarray:
+    """Move from current toward target by at most max_speed_m_s * dt_s."""
+    current = np.asarray(current, dtype=float)
+    target = np.asarray(target, dtype=float)
+    if dt_s <= 0:
+        return current.copy()
+    delta = target - current
+    distance = float(np.linalg.norm(delta))
+    max_step = max_speed_m_s * float(dt_s)
+    if distance <= max_step or distance < 1e-12:
+        return target.copy()
+    return current + delta * (max_step / distance)
+
+
+def is_stale(age_s: float, timeout_s: float = STALE_S) -> bool:
+    """True when the marker has been missing longer than timeout_s."""
+    return float(age_s) > timeout_s
 
 
 @dataclass(frozen=True)

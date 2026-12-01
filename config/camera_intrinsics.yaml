@@ -1,8 +1,12 @@
-# 640x480. Keys will be matched to the teleop repo format when sorter/camera.py is ported.
-width: 640
-height: 480
+# 640x480 placeholder until step 1b. Focal length is the image width.
+# Replace this file with the ChArUco calibration; do not edit it by hand after that.
+image_width: 640
+image_height: 480
 camera_matrix:
-  - [0.0, 0.0, 0.0]  # TODO: calibrate
-  - [0.0, 0.0, 0.0]  # TODO: calibrate
-  - [0.0, 0.0, 1.0]  # TODO: calibrate
-dist_coeffs: [0.0, 0.0, 0.0, 0.0, 0.0]  # TODO: calibrate
+  rows: 3
+  cols: 3
+  data: [640.0, 0.0, 320.0, 0.0, 640.0, 240.0, 0.0, 0.0, 1.0]
+distortion_coefficients:
+  rows: 1
+  cols: 5
+  data: [0.0, 0.0, 0.0, 0.0, 0.0]
